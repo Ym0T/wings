@@ -14,10 +14,10 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pterodactyl/wings/config"
-	"github.com/pterodactyl/wings/remote"
-	"github.com/pterodactyl/wings/router/tokens"
-	"github.com/pterodactyl/wings/server"
+	"github.com/ym0t/wings/config"
+	"github.com/ym0t/wings/remote"
+	"github.com/ym0t/wings/router/tokens"
+	"github.com/ym0t/wings/server"
 )
 
 const denylistTestServerUuid = "dddddddd-dddd-4ddd-8ddd-dddddddddddd"
