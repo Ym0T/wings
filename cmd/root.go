@@ -86,7 +86,10 @@ func init() {
 	rootCommand.Flags().Int("pprof-port", 6060, "If provided with --pprof, the port it will run on")
 	rootCommand.Flags().Bool("auto-tls", false, "pass in order to have wings generate and manage its own SSL certificates using Let's Encrypt")
 	rootCommand.Flags().String("tls-hostname", "", "required with --auto-tls, the FQDN for the generated SSL certificate")
-	rootCommand.Flags().Bool("no-ignore-certificate-errors", false, "do not ignore certificate verification errors when executing API calls")
+	rootCommand.Flags().Bool("ignore-certificate-errors", false, "ignore certificate verification errors when executing API calls")
+	// Accepted so nodes started with the old fork flag keep booting; certificates are verified by default.
+	rootCommand.Flags().Bool("no-ignore-certificate-errors", false, "deprecated, certificates are verified by default")
+	_ = rootCommand.Flags().MarkDeprecated("no-ignore-certificate-errors", "certificates are verified by default, the flag can be removed")
 
 	rootCommand.AddCommand(versionCommand)
 	rootCommand.AddCommand(configureCmd)
@@ -98,14 +101,13 @@ func rootCmdRun(cmd *cobra.Command, _ []string) {
 	log.Debug("running in debug mode")
 	log.WithField("config_file", configPath).Info("loading configuration from file")
 
-	if ok, _ := cmd.Flags().GetBool("no-ignore-certificate-errors"); !ok {
+	if ok, _ := cmd.Flags().GetBool("ignore-certificate-errors"); ok {
+		log.Warn("running with --ignore-certificate-errors: TLS certificate host chains and name will not be verified")
 		http.DefaultTransport.(*http.Transport).TLSClientConfig = &tls.Config{
 			InsecureSkipVerify: true, //nolint:gosec // opt-in via --ignore-certificate-errors
 		}
-	} else {
-		log.Warn("not running with --no-ignore-certificate-errors: TLS certificate host chains and name will not be verified")
 	}
-	
+
 	if err := config.ConfigureTimezone(); err != nil {
 		log.WithField("error", err).Fatal("failed to detect system timezone or use supplied configuration value")
 		return
